@@ -1,0 +1,39 @@
+--- a//packages/bench/typia-case/src/index.ts
++++ b//packages/bench/typia-case/src/index.ts
+@@ -0,0 +1,45 @@
++export interface EventHandler<T = unknown> {
++  (event: T): void | Promise<void>
++}
++
++export interface EventHook<T = unknown> {
++  before?: (event: T) => void | Promise<void>
++  after?: (event: T) => void | Promise<void>
++}
++
++export class EventBus {
++  private handlers: Map<string, EventHandler[]> = new Map()
++  private hooks: Map<string, EventHook> = new Map()
++
++  on<T>(event: string, handler: EventHandler<T>): void {
++    if (!this.handlers.has(event)) {
++      this.handlers.set(event, [])
++    }
++    this.handlers.get(event)!.push(handler as EventHandler)
++  }
++
++  useHook<T>(event: string, hook: EventHook<T>): void {
++    this.hooks.set(event, hook as EventHook)
++  }
++
++  async emit<T>(event: string, data: T): Promise<void> {
++    const hooks = this.hooks.get(event)
++    if (hooks?.before) await hooks.before(data)
++    const handlers = this.handlers.get(event) || []
++    for (const handler of handlers) {
++      await handler(data)
++    }
++    if (hooks?.after) await hooks.after(data)
++  }
++}
++
++export const createEventBus = (): EventBus => new EventBus()

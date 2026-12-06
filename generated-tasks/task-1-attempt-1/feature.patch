@@ -1,0 +1,39 @@
+--- a//packages/zod/src/compile.ts
++++ b//packages/zod/src/compile.ts
+@@ -0,0 +1,40 @@
++export type StateHook<T> = {
++  beforeTransition?: (state: T, action: string) => void | Promise<void>
++  afterTransition?: (state: T, action: string) => void | Promise<void>
++}
++
++export interface LifecycleMiddleware<T> {
++  name: string
++  beforeAll?: (action: string, state: T) => void | Promise<void>
++  afterAll?: (action: string, state: T) => void | Promise<void>
++}
++
++export class StateManager<T> {
++  private middlewares: LifecycleMiddleware<T>[] = []
++  private hooks: StateHook<T> | null = null
++
++  use(hook: StateHook<T>): void {
++    this.hooks = hook
++  }
++
++  addMiddleware(middleware: LifecycleMiddleware<T>): void {
++    this.middlewares.push(middleware)
++  }
++
++  async transition(state: T, action: string): Promise<T> {
++    for (const mw of this.middlewares) {
++      if (mw.beforeAll) await mw.beforeAll(action, state)
++    }
++    if (this.hooks?.beforeTransition) await this.hooks.beforeTransition(state, action)
++    const newState = { ...state }
++    if (this.hooks?.afterTransition) await this.hooks.afterTransition(newState, action)
++    for (const mw of this.middlewares) {
++      if (mw.afterAll) await mw.afterAll(action, newState)
++    }
++    return newState
++  }
++}

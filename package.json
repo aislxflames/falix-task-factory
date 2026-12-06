@@ -1,0 +1,19 @@
+{
+  "name": "task-factory",
+  "version": "1.0.0",
+  "description": "TypeScript CLI pipeline for generating feature tasks",
+  "main": "dist/cli/run-factory.js",
+  "type": "module",
+  "scripts": {
+    "build": "bun build src/cli/run-factory.ts --outdir dist/cli --target node",
+    "start": "bun run src/cli/run-factory.ts",
+    "typecheck": "tsc --noEmit",
+    "dev": "bun run src/cli/run-factory.ts"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "bin": {
+    "task-factory": "./dist/cli/run-factory.js"
+  }
+}
